@@ -53,7 +53,7 @@ Key fields include:
 8. Analyze feature importance to identify key churn drivers.
 9. Rank customers by predicted churn probability.
 10. Summarize model findings into business-oriented insights and recommendations.
-11. Use the standalone SQL analysis layer to validate churn patterns by contract, tenure, and monthly charge segments.
+11. Use the standalone SQL script to import the CSV into MySQL, validate the load, and run churn segmentation queries by contract, tenure, monthly charge, and service type.
 
 ## Results
 
@@ -107,16 +107,18 @@ Decision relevance: supports threshold selection for retention campaigns where t
 
 ## SQL Data Analysis
 
-SQL is implemented as a standalone analysis layer in `sql/churn_analysis.sql`. It is part of the analytical workflow, not just supporting documentation.
+The SQL script in `sql/churn_analysis.sql` is designed to be executed directly against the CSV data. It creates the `telco_churn` table, loads `data/Telco-Customer-Churn.csv` into MySQL, checks that the import succeeded, and then runs a set of analysis queries.
 
-The SQL layer supports:
+The SQL script supports:
 
-- Customer segmentation by contract type, tenure group, and monthly charge quartile.
-- Churn rate analysis for business-readable customer groups.
-- Revenue risk identification through higher-risk billing and contract segments.
-- Lifecycle analysis using tenure-based customer maturity groups.
+- Importing the raw CSV into a database table with matching columns.
+- Validating the imported row count and churn rate after loading.
+- Churn rate analysis by contract type.
+- Lifecycle analysis by tenure segment.
+- Billing analysis by monthly charge quartile.
+- Service-type analysis by internet service category.
 
-Python is used for machine learning, prediction, feature importance, and high-risk customer ranking. SQL is used to validate churn patterns through transparent business segmentation. Together, they create a hybrid workflow where model outputs can be connected back to interpretable customer groups and retention strategy.
+Python is used for machine learning, prediction, feature importance, and high-risk customer ranking. SQL is used for data loading and transparent business segmentation, so the model outputs can be connected back to interpretable customer groups and retention strategy.
 
 ## Project Structure
 
@@ -136,7 +138,7 @@ customer-churn-prediction/
 |-- notebook/
 |   `-- churn_analysis.ipynb
 |-- sql/
-|   `-- churn_analysis.sql   # SQL-based business analysis layer
+|   `-- churn_analysis.sql   # CSV import + SQL analysis script
 |-- src/
 |   `-- churn_prediction.py
 |-- requirements.txt
